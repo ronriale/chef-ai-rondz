@@ -6,6 +6,7 @@ import requests
 from concurrent.futures import ThreadPoolExecutor, as_completed, TimeoutError as FuturesTimeout
 from urllib.parse import quote
 from dotenv import load_dotenv
+import streamlit as st
 import google.generativeai as genai
 from google import genai as genai_new
 from google.genai import types as genai_types
@@ -14,8 +15,16 @@ from PIL import Image
 # Cargar variables de entorno
 load_dotenv()
 
+
+def get_api_key(nombre):
+    try:
+        return st.secrets.get(nombre) or os.getenv(nombre)
+    except Exception:
+        return os.getenv(nombre)
+
+
 # Configurar API
-genai.configure(api_key=os.getenv("GOOGLE_API_KEY"))
+genai.configure(api_key=get_api_key("GOOGLE_API_KEY"))
 
 # Modelos de imagen de Gemini a probar, en orden.
 # Si ninguno funciona, usa listar_modelos_de_imagen() para ver cuáles tiene tu clave.
@@ -111,7 +120,7 @@ def get_structured_recipe(image, meal_type, avoid=None):
 
 def _image_from_gemini(recipe_name, description, errores):
     # Intento 1: generar la imagen con Gemini.
-    api_key = os.getenv("GOOGLE_API_KEY")
+    api_key = get_api_key("GOOGLE_API_KEY")
     if not api_key:
         errores.append("No se encontró GOOGLE_API_KEY en tu archivo .env")
         return None
@@ -172,7 +181,7 @@ def _image_from_fallback(recipe_name, errores):
 def _image_from_tavily(recipe_name, errores):
     # Último recurso: busca una foto del plato en internet con Tavily.
     # No genera la imagen: solo se usa si todo lo demás falló.
-    api_key = os.getenv("TAVILY_API_KEY")
+    api_key = get_api_key("TAVILY_API_KEY")
     if not api_key:
         return None
 
