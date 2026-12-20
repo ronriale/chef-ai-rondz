@@ -1,6 +1,6 @@
 streamlit
-google-generativeai
-google-genai
+google-generativeai==0.8.6
+google-genai==1.33.0
 python-dotenv
 tavily-python
 pillow
